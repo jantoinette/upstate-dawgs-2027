@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" class="locked sky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Upstate Trip with the Dawgs</title>
+<meta name="claude:search" content="A trip planner for a group of friends heading upstate in winter. Everyone signs in with a name and a dog, then votes on where to go, which weekend, where to stay and what to do, splits costs, shares a packing list and pins photos and notes to a scrapbook. Sage green, hand-drawn glowing icons and illustrated dogs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=National+Park:wght@200..800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ================= LANDING ================= -->
+<section class="landing sky" id="sky" aria-labelledby="skyTitle">
+  <div class="skydogs" id="skyDogs"></div>
+  <h1 class="title disp" id="skyTitle"><span class="l1">Upstate Trip</span><span class="l2">with</span><span class="l3">the Dawgs</span></h1>
+  <div class="loginwrap">
+      <form class="login" id="loginForm" autocomplete="on">
+        <button type="button" class="dogpick" id="dogPick" aria-label="Your dog" hidden></button>
+        <label class="sr" for="nameIn">Name</label>
+        <input class="line" id="nameIn" size="1" placeholder="Name" maxlength="30" required autocomplete="given-name">
+        <label class="sr" for="pinIn">Pin</label>
+        <span class="pinbox"><input class="line pin" id="pinIn" type="password" size="1" placeholder="Pin" inputmode="numeric" maxlength="4" autocomplete="off"><button type="button" class="pinshow" data-act="pinshow" aria-controls="pinIn" aria-pressed="false" aria-label="Show pin"></button></span>
+        <label class="sr" for="tripPw">Trip password</label>
+        <span class="tpwbox" hidden><input class="line tpw" id="tripPw" type="password" size="1" placeholder="Trip password" autocomplete="current-password"><button type="button" class="pinshow" data-act="pinshow" aria-controls="tripPw" aria-pressed="false" aria-label="Show password"></button></span>
+        <button class="pill woof">WOOF</button>
+      </form>
+      <p class="loginmsg" id="loginMsg">Add your name and pick a 4-digit pin to sign in on other devices, or pet your dog to enter.</p>
+    </div>
+</section>
+
+<!-- ================= HOME + SECTIONS ================= -->
+<main class="track" id="track">
+<section class="panel home" id="land" data-sec="home" aria-labelledby="ttl">
+  <div class="hometop">
+    <h2 class="hometitle disp" id="ttl">Upstate Trip</h2>
+    <div class="cdown" id="cornerL"></div>
+    <div class="corner r"><span class="muted" id="sync"></span><button class="pill sm" id="switchBtn" type="button">not you?</button></div>
+  </div>
+  <div class="pack" id="pack"></div>
+</section>
+<section class="scene panel on" id="room-where" data-sec="where" data-tab="area" aria-labelledby="t-where"><button class="xclose sx" type="button" data-close aria-label="Back to the map">×</button><div class="scin"><h2 class="disp stitle" id="t-where" tabindex="-1">Where should we go?</h2><div class="rbody">
+    <div class="tabs" data-tabs="where"><button class="pill on" data-tab="area">area</button><button class="pill" data-tab="stay">accommodation</button><button class="pill" data-tab="map">map</button></div>
+    <div class="tabpane" data-pane="area"><div class="opts" id="destList"></div></div>
+    <div class="tabpane" data-pane="stay" hidden>
+      <form class="add" id="stayForm">
+        <input class="line" id="sName" placeholder="e.g. A-frame with hot tub" required maxlength="80">
+        <input class="line" type="url" id="sUrl" placeholder="Airbnb, VRBO or hotel link" maxlength="400">
+        <input class="line narrow" type="number" id="sPrice" placeholder="e.g. 1800" min="0" step="1">
+        <input class="line narrow" type="number" id="sSleeps" placeholder="e.g. 8" min="1" step="1">
+        <select class="line narrow" id="sDest" aria-label="Area" style="flex-basis:160px"></select>
+        <button class="pill solid">add place</button>
+      </form>
+      <ul class="rows" id="stayList"></ul>
+    </div>
+    <div class="tabpane" data-pane="map" hidden>
+      <div class="chips" id="mapChips"></div>
+      <iframe class="frame" id="mapFrame" title="Google Map" height="420" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <form class="add" id="mapForm" style="margin-top:16px"><input class="line" id="mapQ" placeholder="e.g. Kaaterskill Falls" maxlength="120"><button class="pill">search</button></form>
+      <form class="add" id="myMapForm"><input class="line" type="url" id="myMapUrl" placeholder="google.com/maps/d/…" maxlength="400"><button class="pill">save map</button></form>
+    </div>
+  </div></div><div class="strip"></div></section>
+<section class="scene panel on" id="room-dates" data-sec="dates" aria-labelledby="t-dates"><button class="xclose sx" type="button" data-close aria-label="Back to the map">×</button><div class="scin"><h2 class="disp stitle" id="t-dates" tabindex="-1">When are we going?</h2><div class="rbody">
+    <div class="calctl">
+      <div class="calmode" role="group" aria-label="What you're marking">
+        <button type="button" class="pill sm on" data-act="calmode" data-m="woof" aria-pressed="true">dates that work</button>
+        <button type="button" class="pill sm" data-act="calmode" data-m="away" aria-pressed="false">days I'm away</button>
+      </div>
+      <div class="wxhead" id="wxHead"></div>
+    </div>
+    <p class="calhint" id="calHint"></p>
+    <div class="wkh" id="calHead"></div>
+    <div class="cal" id="dateList"></div>
+  </div></div><div class="strip"></div></section>
+<section class="scene panel on" id="room-plan" data-sec="plan" aria-labelledby="t-plan"><button class="xclose sx" type="button" data-close aria-label="Back to the map">×</button><div class="scin"><h2 class="disp stitle" id="t-plan" tabindex="-1">What should we do?</h2><div class="rbody">
+    <div class="days" id="days"></div>
+    <div class="ballpit">
+      <div class="listhead"><h3>things to do</h3><div class="chips" id="actFilter" style="margin:0"></div><span style="flex:1"></span><button class="iconbtn" type="button" data-act="editballs" id="editBallsBtn" aria-label="Edit things to do"></button></div>
+      <p class="meta" id="ballHint" style="margin:0 0 12px">Drag a ball onto a day, or tap one to pick the day.</p>
+      <div class="actgrid" id="balls" role="list"></div>
+      <form class="add" id="actForm" style="margin-top:14px">
+        <input class="line" id="aTitle" placeholder="e.g. Night skiing" required maxlength="100">
+        <select class="line narrow" id="aDest" aria-label="Area" style="flex-basis:160px"></select>
+        <select class="line narrow" id="aType" data-label="Type" style="flex-basis:150px"></select>
+        <select class="line narrow" id="aTime" data-label="How long" style="flex-basis:140px"></select>
+        <input class="line narrow" id="aBudget" type="number" min="0" step="5" inputmode="numeric" placeholder="$ a person" data-label="Ballpark cost per person in dollars" style="flex-basis:120px">
+        <button class="pill solid">add idea</button>
+      </form>
+    </div>
+  </div></div><div class="strip"></div></section>
+<section class="scene panel on" id="room-bring" data-sec="bring" aria-labelledby="t-bring"><button class="xclose sx" type="button" data-close aria-label="Back to the map">×</button><div class="scin"><h2 class="disp stitle" id="t-bring" tabindex="-1">What are we packing?</h2><div class="rbody"><div class="grid2">
+    <div><div class="listhead"><h3>Group gear</h3><button class="iconbtn" type="button" data-act="editgear" id="editGearBtn" aria-label="Edit group gear"></button></div>
+      <form class="add" id="packForm" hidden><input class="line" id="pItem" placeholder="e.g. Sled" required maxlength="80"><button class="pill solid">add</button></form><ul class="rows" id="packList"></ul></div>
+    <div><div class="listhead"><h3>Your bag</h3><button class="iconbtn" type="button" data-act="editbag" id="editBagBtn" aria-label="Edit your bag"></button></div>
+      <form class="add" id="bagForm" hidden><input class="line" id="bItem" placeholder="e.g. Wool socks" required maxlength="80"><button class="pill solid">add</button></form><ul class="rows" id="bagList"></ul></div>
+  </div></div></div><div class="strip"></div></section>
+<section class="scene panel on" id="room-money" data-sec="money" aria-labelledby="t-money"><button class="xclose sx" type="button" data-close aria-label="Back to the map">×</button><div class="scin"><h2 class="disp stitle" id="t-money" tabindex="-1">Who owes what?</h2><div class="rbody">
+    <div class="grid2">
+      <div><div class="big" id="spent">$0</div><div class="meta" id="spentSub"></div>
+        <form class="add" id="expForm" style="margin-top:18px">
+          <input class="line" id="eDesc" placeholder="e.g. Groceries" required maxlength="80">
+          <input class="line narrow" type="number" id="eAmt" placeholder="e.g. 120" min="0.01" step="0.01" required>
+          <select class="line narrow" id="ePayer" required style="flex-basis:150px"></select>
+          <div class="splitbox" id="eSplit" aria-label="Split between"></div>
+          <button class="pill solid">add expense</button>
+        </form>
+        <ul class="rows" id="expList" style="margin-top:12px"></ul></div>
+      <div><h3>balances</h3><div id="balances"></div><h3 style="margin-top:24px">settle up</h3><ul class="rows" id="settle"></ul></div>
+    </div>
+  </div></div><div class="strip"></div></section>
+<section class="scene panel on" id="room-scrapbook" data-sec="scrapbook" aria-labelledby="t-scrapbook"><button class="xclose sx" type="button" data-close aria-label="Back to the map">×</button><div class="scin"><h2 class="disp stitle" id="t-scrapbook" tabindex="-1">Our scrapbook</h2><div class="rbody">
+    <div class="tools" id="tools">
+      <button class="pill sm on" data-tool="move">move</button>
+      <button class="pill sm" data-tool="draw">draw</button>
+      <button class="pill sm" data-tool="note">note</button>
+      <label class="pill sm" style="cursor:pointer">add photos<input type="file" id="photoIn" accept="image/*" multiple hidden></label>
+      <span class="sep"></span>
+      <span id="swatches" class="tools" style="margin:0"></span>
+      <button class="pill sm" id="thickBtn" type="button">thin</button>
+      <button class="pill sm erasebtn" data-tool="erase" type="button" aria-label="Eraser" title="Eraser" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14.5 4.5l5 5L10 19H6l-2.5-2.5a1.5 1.5 0 0 1 0-2.1z"/><path d="M9 10l5 5"/><path d="M10 19h10"/></svg></button>
+      <button class="pill sm" id="inkUndo" type="button" disabled>undo</button>
+      <span id="noteColors" class="tools" style="margin:0" hidden><span class="meta">note colour</span></span>
+    </div>
+    <div class="boardwrap"><div class="board move" id="board"><svg class="ink" id="ink" viewBox="0 0 1600 1000" preserveAspectRatio="none"></svg></div></div>
+    <p class="meta" id="boardHint" style="margin:10px 0 0"></p>
+  </div></div><div class="strip"></div></section>
+</main>
+<nav class="flowers" id="flowers" aria-label="Sections"></nav>
+
+<!-- ================= ROOMS ================= -->
+<section class="scene" id="room-crew" hidden aria-labelledby="t-crew"><button class="xclose sx" type="button" data-close aria-label="Back to the map">×</button><div class="scin"><h2 class="disp stitle" id="t-crew" tabindex="-1">The dawgs</h2><div class="rbody"><div class="profile"><div class="pfme" id="myCrew"></div><div class="pfpack" id="crewList"></div></div><div class="pfpicks" id="pfPicks" aria-label="Picks"></div></div></div><div class="strip"></div></section>
+
+
+
+
+<div id="dogLayer"></div>
+<div class="calbar floating" id="calFloat" hidden aria-live="polite"></div>
+<div class="dogcard" id="dogCard" hidden role="dialog" aria-label="Dog"></div>
+<dialog class="actmodal" id="actModal" aria-labelledby="amTitle"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

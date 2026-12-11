@@ -1,0 +1,779 @@
+/* Upstate Trip with the Dawgs: styles
+
+   1. Fonts, colours and basics
+   2. Sign-in form
+   3. Dogs
+   4. Section parts (plan, ideas, packing lists)
+   5. Scrapbook board
+   6. Shared buttons, fields and fixes
+   7. Dates calendar
+   8. Section pages, tabs and the profile
+   9. Page track, home and flower nav
+  10. Sign-in screen and roaming dogs
+
+*/
+
+/* =============================================
+   1. Fonts, colours and basics
+   ============================================= */
+@font-face{
+  font-family:"Bonbance";
+  src:url("fonts/Bonbance.woff2") format("woff2"), url("fonts/Bonbance.otf") format("opentype");
+  font-weight:100 900; font-display:swap;
+}
+  :root{
+    --ink:#0D2418; --ink-2:#44594F; --line:#0D241833;
+    --sel:#A8EB8A; --sel-soft:#DDF5D0; --tint:#0D24180d; --tint-2:#0D24181c; --danger:#8A1F10;
+    --fs-cap:12px; --fs-sm:14px; --fs-md:16px;
+    --teal:#73A1A0; --sage:#90B3A0; --moss:#6E9081;
+    --lime:#A8EB8A; --cyan:#8AE4EB; --paper:#E5EEE8; --paper-2:#F3F6F1;
+    --display:"Bonbance", "Fraunces", "Cooper Black", Georgia, serif;
+    --body:"National Park", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important; transition:none!important} }
+  html{background:var(--sage)}
+  html.locked, html.locked body{overflow:hidden}
+  body{margin:0; color:var(--ink); font:16px/1.5 var(--body); overflow-x:hidden; position:relative;
+    background:linear-gradient(var(--teal) 0%, var(--sage) 50%, var(--sage) 62%, var(--moss) 100%)}
+  .disp{font-family:var(--display); font-weight:900; font-variation-settings:"SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing:-.015em}
+  :focus-visible{outline:2px solid var(--ink); outline-offset:3px; border-radius:6px}
+  h2:focus{outline:none}
+  .dogpick:focus, .dogpick:focus-visible{outline:none}
+  .dogpick:focus-visible svg{transform:rotate(3deg)}
+  button{font:inherit; color:inherit}
+
+  /* =============================================
+     2. Sign-in form
+     ============================================= */
+  .landing{position:relative; z-index:1; min-height:100vh; min-height:100dvh; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:1fr auto 1fr; padding:24px; scroll-snap-align:start;
+    background:transparent}
+  .title{grid-row:2; margin:0; text-align:center; line-height:.98}
+  .title span{display:block}
+  .title .l1{font-size:clamp(58px, 8.6vw, 200px)}
+  .title .l2{font-size:clamp(40px, 5.8vw, 136px); margin-top:.02em}
+  .title .l3{font-size:clamp(62px, 9.2vw, 214px); margin-top:.02em}
+  .loginwrap{min-width:0; width:100%; grid-row:3; align-self:center; display:flex; flex-direction:column; align-items:center; gap:14px}
+  .login{--lgap:clamp(14px, 2vw, 32px); --dogw:clamp(83px, 5.2vw, 104px); position:relative; display:flex; align-items:flex-end; gap:var(--lgap); width:min(480px, 100% - 2 * (var(--dogw) + var(--lgap)))}   /* room on each side for the dog, so the row stays centred */
+  .dogpick{background:none; border:0; padding:0; font-size:clamp(64px, 4vw, 80px); line-height:1; cursor:pointer; flex:none; transition:transform .2s; position:absolute; right:calc(100% + var(--lgap)); bottom:0}   /* just left of the name field, outside the row */
+
+  .line{flex:1; min-width:0; border:0; border-bottom:1.5px solid var(--ink); background:transparent; font:400 clamp(18px, 1.6vw, 26px) var(--body); color:var(--ink); padding:6px 2px; border-radius:0}
+
+  .line:focus{outline:none; border-bottom-width:2.5px}
+  /* pin field with its show/hide button sitting at the right end of the line */
+  .login .pinbox{flex:0 0 clamp(124px, 10vw, 170px); position:relative; display:flex; align-items:flex-end}
+  .login .pinbox .pin{flex:1 1 auto; padding-right:42px}
+  .pinshow{background:none; border:0; padding:4px; min-height:0; display:inline-flex; align-items:center; color:var(--ink-2); cursor:pointer}
+  .pinshow:hover{color:var(--ink)}
+  .pinshow:focus-visible{outline:2px solid var(--ink); outline-offset:2px; border-radius:4px}
+  .pinshow svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .login .pinshow{position:absolute; right:0; top:0; bottom:2px}
+  .login .pinbox[hidden]{display:none}
+  .login.keystep > :not(.tpwbox):not(.woof){display:none}   /* trip password first: just that field and WOOF */
+  .login .tpwbox{flex:1 1 auto; position:relative; display:flex; align-items:flex-end}
+  .login .tpwbox[hidden]{display:none}
+  .login .tpwbox .tpw{flex:1 1 auto; padding-right:42px}
+  .pill{display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1.5px solid var(--ink); background:transparent; border-radius:999px; padding:.5em 1.25em; font:500 15px var(--body); cursor:pointer; white-space:nowrap; color:var(--ink)}
+  .pill:hover{background:#0D24180f}
+  .pill.solid, .pill.on{background:var(--ink); color:var(--paper)}
+  .pill.sm{padding:.3em .9em}
+  .pill:disabled{opacity:.5; cursor:default}
+  .woof{font-size:clamp(17px, 1.5vw, 24px); padding:.55em 1.45em; letter-spacing:.02em}
+  .loginmsg{margin:0; font-size:14px; text-align:center; min-height:1.5em}
+
+  @media (max-width:640px){   /* phones: name over pin, both left-aligned, with the dog to the left of the name */
+    .login{--lgap:10px; --dogw:52px; flex-wrap:wrap; row-gap:14px; justify-content:flex-start; width:min(260px, 100% - var(--dogw) - var(--lgap)); translate:calc((var(--dogw) + var(--lgap)) / 2) 0}   /* shifted right by half the dog, so dog and fields sit centred together */
+    .login .line{font-size:17px; min-height:44px}
+    .dogpick{font-size:40px; top:-4px; bottom:auto}   /* level with the name line */
+    .login #nameIn{flex:1 0 100%}
+    .login .pinbox{flex:1 1 auto} .login .pinbox .pin{padding-right:38px}
+    .login:has(.pinbox[hidden]) #nameIn{flex-basis:0}   /* no pin field: WOOF fits beside the name */
+    .login.keystep{translate:none}
+    .woof{font-size:15px; padding:.5em 1.2em}
+  }
+
+
+  /* =============================================
+     3. Dogs
+     ============================================= */
+  .corner{position:absolute; top:18px; z-index:3; display:flex; gap:12px; align-items:center; font-size:14px}
+  .corner.r{right:22px}
+
+  .pack{position:absolute; inset:0; pointer-events:none}
+  .dogpick svg, .mini svg{width:1.3em; height:auto; display:block; overflow:visible}
+
+  .mini{display:inline-block; font-size:20px; vertical-align:-4px; margin-right:4px}
+  /* hop: crouch, spring (nose up), hang, land with a squash, settle */
+  .dogpick svg{transform-origin:50% 96%; transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+  .dogpick:hover svg{transform:rotate(3deg)}
+  .hopping svg{animation:hop .62s both}
+  @keyframes hop{
+    0%  {transform:none; animation-timing-function:cubic-bezier(.3,0,.5,1)}
+    14% {transform:scale(1.07,.88); animation-timing-function:cubic-bezier(.2,.65,.35,1)}
+    44% {transform:translateY(-22%) rotate(5deg) scale(.97,1.05); animation-timing-function:ease-out}
+    54% {transform:translateY(-24%) rotate(3deg); animation-timing-function:cubic-bezier(.55,0,1,.45)}
+    74% {transform:translateY(0) rotate(-1deg) scale(1.06,.9); animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+    87% {transform:translateY(-3%) scale(.99,1.02); animation-timing-function:ease-in-out}
+    100%{transform:none}}
+  @media (max-width:760px){
+    .pack{position:static; inset:auto; flex:0 0 auto; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:10px 18px; width:min(100%, 440px); margin:auto; pointer-events:auto}
+    .corner{font-size:12px; top:14px}
+  }
+
+  /* =============================================
+     4. Section parts (plan, ideas, packing lists)
+     ============================================= */
+  .scene{border:0; padding:0}
+  .scene.on{flex-direction:column}
+  dialog::backdrop{background:#0D24188c; backdrop-filter:blur(4px)}
+  .xclose{position:absolute; top:12px; right:12px; width:40px; height:40px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:300 32px/1 var(--body); cursor:pointer; display:grid; place-items:center; padding:0 0 3px}
+  .xclose:hover{background:#0D24180f}
+  .rbody{padding:10px 30px 30px; overflow:auto; flex:1 1 auto; min-height:0; scrollbar-gutter:stable}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 18px}
+  .tabpane[hidden]{display:none}
+  .tabpane{animation:paneIn .28s cubic-bezier(.2,.7,.3,1)}
+  @keyframes paneIn{from{opacity:0; transform:translateY(8px)}}
+  .scene .tabs{margin-bottom:20px}
+  .scene .tabs .pill{background:none!important; border:0; border-radius:0; margin-bottom:-1px; font-size:15px}
+  .scene .tabs .pill:hover{color:var(--ink)}
+  .scene .tabs .pill.on{color:var(--ink)}
+  h3{font:600 24px/1 var(--body); margin:0 0 12px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:30px}
+  @media (max-width:820px){ .grid2{grid-template-columns:1fr} .rbody{padding-left:18px; padding-right:18px} .xclose{top:8px; right:8px} }
+  form.add{display:flex; flex-wrap:wrap; gap:14px 18px; align-items:flex-end; margin:0 0 18px}
+  form.add .line{font-size:16px; flex:1 1 160px}
+  form.add .line.narrow{flex:0 1 110px}
+  select.line{appearance:none; padding-right:18px; background-image:linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(-45deg, transparent 50%, var(--ink) 50%); background-position:calc(100% - 8px) 55%, calc(100% - 3px) 55%; background-size:5px 5px; background-repeat:no-repeat}
+  .rows{list-style:none; margin:0; padding:0}
+  .rows > li{display:flex; align-items:center; gap:14px; padding:13px 0; border-top:1px solid var(--line); flex-wrap:wrap}
+  .rows > li:first-child{border-top:0}
+  .grow{flex:1 1 200px; min-width:0}
+  .meta{color:var(--ink-2)}
+  .x{background:none; border:0; color:var(--ink-2); cursor:pointer; font-size:20px; line-height:1; padding:4px 6px; border-radius:6px}
+  .x:hover{color:var(--ink); background:#0D24180f}
+  .locked{border-radius:14px; padding-left:12px!important; padding-right:12px!important; margin:0 -12px; border-top-color:transparent!important}
+
+  .vote{display:inline-flex; align-items:center; gap:7px; border:1.5px solid var(--ink); border-radius:999px; background:transparent; padding:.3em .9em .3em .7em; font:600 14px var(--body); cursor:pointer}
+  .vote.on{background:var(--lime)}
+  .vote.dogs{gap:0; padding:.2em .75em .2em .6em; min-height:38px}
+  .rows .vote.dogs{width:160px; flex:none; justify-content:flex-start; overflow:hidden}
+  .rows .vote.dogs .vdog{font-size:23px}
+  .vmore{white-space:nowrap}
+  .vdog{display:inline-block; font-size:25px; line-height:1; margin-right:-2px}
+  .vdog svg{width:1.3em; height:auto; display:block; overflow:visible}
+  .vmore{font:600 12px var(--body); margin-left:9px}
+  .vplus{font:600 13px var(--body); padding:0 2px}
+  .vdogs{display:flex; align-items:center; min-height:30px}
+  .vote i{width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-bottom:8px solid currentColor}
+  .seg{display:inline-flex; gap:6px; flex-wrap:wrap}
+  .seg .pill{padding:.3em .95em}
+  .names{color:var(--ink-2)}
+  .empty{color:var(--ink-2); font-style:italic; padding:8px 0}
+  .flag{font:500 12px var(--body); background:var(--cyan); border-radius:999px; padding:1px 8px; margin-left:8px; vertical-align:4px}
+  .frame{width:100%; border:0; background:#0D24180f; display:block}
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px}
+  .days{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:16px}
+  .day{border:1.5px solid var(--ink); padding:16px 18px}
+  .day h3{font-size:24px; margin-bottom:4px}
+  /* plan: day cards in a row, things to do as balls underneath */
+  #room-plan .days{display:flex; gap:16px; overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; align-items:stretch}
+  #room-plan .day{flex:1 0 240px; max-width:420px; display:flex; flex-direction:column; transition:background .15s, box-shadow .15s}
+  @media (max-width:760px){ #room-plan .days{flex-direction:column; overflow:visible} #room-plan .day{flex:none; max-width:none} }
+  #room-plan .day.over{background:#ffffff66; box-shadow:0 0 0 2px var(--ink) inset}
+  #room-plan .day .rows{flex:1; min-height:44px}
+  .itrow{gap:8px}
+  .itrow[data-drag]{cursor:grab; user-select:none}
+  .actrow, .itrow[data-drag]{touch-action:manipulation; -webkit-touch-callout:none}
+  .itrow[data-drag]:hover{background:#ffffff33}
+  .itrow.armed{background:#ffffff66}
+  .itrow .time{flex:0 0 64px; font-weight:600; white-space:nowrap}
+  .itrow .time:empty{display:none}
+  .itrow .ititle{flex:1 1 auto; min-width:0}
+  .itrow.editing{gap:8px; flex-wrap:nowrap}
+  .itime{flex:0 0 96px; min-width:0; border:0; border-bottom:1.5px solid var(--line); background:transparent; font:inherit; font-size:var(--fs-sm); color:var(--ink); padding:6px 0}
+  .dayhead{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .day.editing{background:#ffffff26}
+  .itrow.dragsrc, .actrow.dragsrc{opacity:.35}
+  .dropmark{height:0; border-top:2px solid var(--ink); margin:2px 0; list-style:none; padding:0!important}
+  .dayadd{margin:10px 0 0; gap:8px; flex-wrap:nowrap}
+  .dayadd .line{flex:1 1 auto; min-width:0; font-size:var(--fs-sm)}
+  .ballpit{margin-top:clamp(22px, 4vh, 40px)}
+  .ballpit .listhead{gap:14px; flex-wrap:wrap}
+  /* things to do: one row each, so type, time and budget read down the columns */
+  .actgrid{--cols:112px minmax(0,1fr) 150px 110px 90px 30px; border-top:1.5px solid var(--ink)}
+  .acthead, .actrow{display:grid; grid-template-columns:var(--cols); align-items:center; gap:14px}
+  .acthead{padding:8px 4px; border-bottom:1px solid var(--line)}
+  .acthead .textbtn{justify-self:start; padding:4px 0; font-weight:600; color:var(--ink-2); text-decoration:none}
+  .acthead .textbtn.on{color:var(--ink)}
+  .actrow{padding:10px 4px; border-bottom:1px solid var(--line); cursor:grab; user-select:none; border-radius:0; font-size:var(--fs-sm); background:none}
+  .actrow:hover, .actrow:focus-visible{background:#ffffff40; outline:none}
+  .actrow:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+  .actrow .at{font-weight:600; font-size:15px; display:flex; gap:8px; align-items:baseline; min-width:0}
+  .actrow .tag{display:inline-block; border:1px solid #0D241840; border-radius:999px; padding:1px 10px; font-size:13px; white-space:nowrap}
+  .actrow .ab{font-weight:600; white-space:nowrap}
+  .actrow .av .vote.dogs{min-height:34px; width:auto; max-width:150px; overflow:hidden; padding:.15em .7em; background:transparent; border-color:#0D241840}
+  .actrow .av .vote.dogs.on{background:var(--sel-soft); border-color:var(--ink)}
+  .actrow .av .vote .vdog{font-size:20px}
+  .amvote{margin-top:14px}
+  .actrow.used .at{color:var(--ink-2)}
+  .actrow .onplan svg{width:14px; height:14px; display:block; transform:translateY(2px)}
+  .actrow .ae .x{position:static}
+  .actrow.dragghost{background:var(--paper-2); border:1.5px solid var(--ink); border-radius:6px}
+  .actgrid.editing .actrow{cursor:default}
+  .amfacts{display:flex; gap:12px; flex-wrap:wrap; margin-top:14px}
+  .amfacts .line{flex:1 1 130px; min-width:0; font-size:15px}
+  .actmodal .amon{margin:16px 0 10px}
+  .actmodal .amnotes{margin-top:16px}
+  @media (max-width:760px){
+    .acthead{display:none}
+    .actrow{grid-template-columns:84px auto auto minmax(0,1fr) auto; grid-template-areas:"v t t t e" "v k d b e"; row-gap:6px; column-gap:10px}
+    .actrow .av .vote.dogs{max-width:84px}
+    .actrow .ab{white-space:nowrap}
+    .actrow .at{grid-area:t} .actrow .ak{grid-area:k} .actrow .ad{grid-area:d; color:var(--ink-2)} .actrow .ab{grid-area:b} .actrow .ae{grid-area:e} .actrow .av{grid-area:v}
+  }
+  .actmodal{border:1.5px solid var(--ink); border-radius:6px; background:var(--paper-2); color:var(--ink); padding:22px 24px 20px; width:min(520px, calc(100vw - 32px)); max-height:85dvh; overflow:auto}
+  .actmodal::backdrop{background:#0D241855}
+  .actmodal .amhead{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+  .actmodal h3{font-size:clamp(26px, 3vw, 34px); line-height:1.05; margin:0}
+  .actmodal .xclose{position:static; flex:none}
+  .actmodal .meta{margin:6px 0 0}
+  .actmodal .btnrow{flex-wrap:wrap; gap:8px}
+  .amnotes{width:100%; resize:vertical; font:inherit; min-height:72px; background:transparent}
+  .amlinks{display:flex; gap:18px; flex-wrap:wrap; margin:14px 0 0}
+  .amlinks a{color:var(--ink); font-weight:600; text-underline-offset:3px}
+  .dragghost{position:fixed; left:0; top:0; z-index:9998; pointer-events:none; margin:0; box-shadow:0 10px 24px #0D241840; transform-origin:30% 50%}
+  html.pdragging, html.pdragging *{cursor:grabbing!important; user-select:none}
+  .time{font-weight:700; min-width:52px}
+  .bal{display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--line)}
+  .bal:first-child{border-top:0}
+  .bal{align-items:center}
+  .balwho{display:inline-flex; align-items:center; gap:10px; font-weight:600}
+  .baldog svg{width:44px; height:auto; display:block; overflow:visible}
+  .big{font:900 64px/1 var(--body); padding-bottom: 4px; }
+  .splitbox{display:flex; flex-wrap:wrap; gap:6px; width:100%}
+  .splitbox label{font-size:14px; display:inline-flex; gap:6px; align-items:center; border-radius:999px; padding:3px 11px; cursor:pointer}
+  .splitbox input{accent-color:var(--ink)}
+  .bagitem{flex:1; text-align:left; background:none; border:0; padding:8px 0; font:inherit; color:var(--ink); cursor:pointer; text-decoration-thickness:1.5px}
+  .bagitem.done{text-decoration:line-through; color:var(--ink-2); opacity:.7}
+  @media (pointer:coarse){ .bagitem{min-height:44px} }
+  .erow{gap:10px; flex-wrap:nowrap}
+  .erow .grip{cursor:grab; touch-action:none; color:var(--ink-2); padding:6px 2px; font-size:15px; line-height:1; letter-spacing:-2px; user-select:none}
+  .itxt{flex:1 1 auto; min-width:0; border:0; border-bottom:1.5px solid var(--line); background:transparent; font:inherit; color:var(--ink); padding:6px 0; outline:none}
+  .itxt:focus{border-bottom-color:var(--ink)}
+  .erow.lifting{background:#ffffff66; box-shadow:0 6px 16px #0D241826; border-radius:6px; position:relative; z-index:2}
+  .done{text-decoration:line-through; color:var(--ink-2)}
+  .listhead{display:flex; align-items:baseline; justify-content:space-between; gap:12px}
+  .listhead h3{margin-bottom:12px}
+  /* the two packing lists line up row for row */
+  #room-bring .listhead{min-height:44px; align-items:center}
+  #room-bring .listhead h3{margin:0}
+  #packList > li, #bagList > li{min-height:48px; padding:6px 0; box-sizing:border-box; flex-wrap:nowrap; border-top:0}
+  #bagList .bagitem{padding:0; min-height:0; align-self:stretch}
+  .rows > li.stack{display:grid; grid-template-columns:minmax(0, 1fr); gap:10px}
+  .btnrow{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .rows .stack .vote.dogs{width:auto; min-width:0; min-height:0; padding:.3em .9em; font-size:14px}
+  .rows .stack .vote.dogs .vdog{font-size:19px}
+  .editform{margin:0}
+  .textbtn.danger{color:#7A1E12}
+  .scene .pill, .scene .vote{border-color:transparent}
+  .scene .pill:not(.solid):not(.on), .scene .vote:not(.on){background:#0D24180a}
+  .scene .pill:not(.solid):not(.on):hover, .scene .vote:not(.on):hover{background:#0D24181a}
+  .namerow{display:flex; align-items:center; gap:8px; min-width:0}
+  .namerow h4{flex:1; min-width:0}
+  .mapbtn{width:36px; height:36px} .mapbtn:hover{background:none} .mapbtn svg{width:26px; height:26px; transition:transform .15s} .mapbtn:hover svg{transform:translateY(-2px)}
+  .textbtn{border:0; background:none; padding:6px 4px; font:600 15px var(--body); color:var(--ink); cursor:pointer}
+  .textbtn:hover{text-decoration:underline; text-underline-offset:4px}
+  .iconbtn{width:34px; height:34px; border:0; border-radius:6px; background:transparent; color:var(--ink); cursor:pointer; display:grid; place-items:center; padding:0; flex:none}
+  .iconbtn:hover{background:#0D24180f}
+  .iconbtn.on{background:var(--ink); color:var(--paper)}
+  .iconbtn svg{width:18px; height:18px}
+  #bagForm[hidden], #packForm[hidden]{display:none}
+
+  /* =============================================
+     5. Scrapbook board
+     ============================================= */
+  .tools{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+  .swatch{width:26px; height:26px; border-radius:50%; border:1.5px solid var(--ink); cursor:pointer; padding:0}
+  .swatch.on{outline:2.5px solid var(--ink); outline-offset:2px}
+  .tools .sep{width:1px; height:24px; background:var(--line); margin:0 4px}
+  .board{position:relative; width:min(100%, calc((92dvh - 250px) * 1.6)); margin:0 auto; aspect-ratio:16/10; overflow:hidden; user-select:none;
+    background:var(--paper-2) radial-gradient(#0D24181f 1.2px, transparent 1.3px) 0 0/22px 22px; border:1.5px solid var(--ink)}
+  .board svg.ink{position:absolute; inset:0; width:100%; height:100%; z-index:50; pointer-events:none}
+  .board.draw svg.ink, .board.erase svg.ink{pointer-events:auto; cursor:crosshair}
+  .board.erase svg.ink path{cursor:pointer}
+  .board.note{cursor:copy}
+  .item{position:absolute; transform-origin:center; cursor:grab}
+  .item.drag{cursor:grabbing; z-index:999!important}
+  .photo{background:#fff; padding:6px 6px 26px; box-shadow:0 6px 18px #0D241833}
+  .photo img{display:block; width:100%; height:auto; pointer-events:none}
+  .photo .cap{position:absolute; left:8px; right:8px; bottom:4px; font:500 12px var(--body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .snote{box-shadow:0 6px 14px #0D241826; font:500 15px/1.35 var(--body)}
+  .snote textarea{width:100%; border:0; background:transparent; resize:none; font:inherit; color:var(--ink); outline:none}
+  .snote .by{position:absolute; right:10px; bottom:4px; font-size:11px; color:var(--ink-2)}
+  .item .del{position:absolute; top:-10px; right:-10px; width:24px; height:24px; border-radius:50%; border:1.5px solid var(--ink); background:var(--paper); font-size:15px; line-height:18px; cursor:pointer; display:none}
+  .board.move .item:hover .del{display:block}
+  .board:not(.move) .item{pointer-events:none}
+  .board.note .item, .board.move .item{pointer-events:auto}
+  .uploading{position:absolute; left:50%; top:12px; transform:translateX(-50%); background:var(--ink); color:var(--paper); border-radius:999px; padding:4px 14px; font-size:13px; z-index:60}
+
+  .toast{position:fixed; left:50%; opacity:0; background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:999px; font-weight:600; transition:.25s; pointer-events:none; z-index:10000}
+  .toast.show{opacity:1}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+
+  /* =============================================
+     6. Shared buttons, fields and fixes
+     ============================================= */
+  /* readable text */
+  .line::placeholder{color:#53685D}
+  .landing .line::placeholder{color:#0D2418cc}
+  .loginmsg{color:var(--ink)}
+  .loginmsg.err{color:var(--danger); font-weight:600}
+  .corner .muted{color:var(--ink)}
+  /* comfortable tap targets on touch screens */
+  @media (pointer:coarse){
+    .pill, .vote, .textbtn, .seg .pill, .pill.sm{min-height:44px}
+    .x, .iconbtn, .xclose, .mapbtn{min-width:44px; min-height:44px}
+
+    .splitbox input{width:22px; height:22px}
+    .splitbox label{min-height:44px; padding:0 14px}
+
+    .corner .pill{min-height:44px}
+  }
+
+  /* selected things are lime */
+  .scene .pill.on:not([data-tab]), .seg .pill.on{background:var(--sel); color:var(--ink)}
+  /* locked things */
+  .locked{background:var(--sel-soft)!important}
+  .lockmark{background:var(--ink); color:var(--sel); font:600 var(--fs-cap) var(--body); border-radius:999px; padding:3px 10px}
+  /* card corners */
+  .day, .board, .frame, .yard{border-radius:6px}
+  /* type sizes */
+  .meta, .names, .pill, .pill.sm, .seg .pill, .vote, .textbtn{font-size:var(--fs-sm)}
+  .sub{font:600 var(--fs-sm)/1.3 var(--body); margin:18px 0 8px; display:flex; gap:8px; align-items:baseline}
+  .sub .meta{font-weight:400}
+  #myCrew > .sub:first-of-type{margin-top:0}
+
+  /* undo message at the top */
+  .toast{top:16px; bottom:auto; transform:translateX(-50%) translateY(-20px); display:flex; gap:14px; align-items:center}
+  .toast.show{transform:translateX(-50%)}
+  .toast.act{pointer-events:auto}
+  .toastbtn{background:none; border:0; color:var(--sel); font:600 var(--fs-sm) var(--body); cursor:pointer; padding:6px 4px; text-decoration:underline; text-underline-offset:3px}
+  /* field labels */
+  .fld{display:flex; flex-direction:column; gap:2px; flex:1 1 170px; min-width:0}
+  .fld.narrow{flex:0 1 120px}
+  .fld .line{width:100%; flex:none}
+  .fldlab{font:600 var(--fs-cap) var(--body); color:var(--ink-2); letter-spacing:.01em}
+  form.add .fld .line{flex:none}
+  .day .rows > li{align-items:center}
+
+  /* scrapbook on touch screens */
+  .boardwrap{overflow:auto; border-radius:6px; -webkit-overflow-scrolling:touch}
+  .board{touch-action:pan-x pan-y; container-type:inline-size}
+  .board .item, .board.draw, .board.draw svg.ink, .board.note{touch-action:none}
+  .snote{font-size:max(11px, 1.05cqw); padding:.65em .75em 1.3em}
+  .snote textarea{min-height:4.5em}
+  .photo .cap{font-size:max(10px, .8cqw)}
+  .item.sel{outline:2px solid var(--ink); outline-offset:3px}
+  .item.sel .del{display:block}
+  /* notes: fill their box, resize from the corner, remove while typing */
+  .snote{display:flex; flex-direction:column}
+  .snote textarea{flex:1 1 auto; height:100%}
+  .item .del .dl{display:none}
+  .snote:focus-within .del{display:block}
+  .board .item.held .del{display:flex; align-items:center; gap:6px; width:auto; height:36px; top:-18px; right:-8px; padding:0 14px 0 10px; border-radius:999px; background:var(--ink); color:var(--paper); font:600 14px var(--body); z-index:2}
+  .item.held .del .dl{display:inline}
+  .item.held{outline:2.5px solid var(--ink); outline-offset:3px}
+  .rsz{position:absolute; right:-7px; bottom:-7px; width:18px; height:18px; border-radius:4px; background:var(--paper); border:1.5px solid var(--ink); cursor:nwse-resize; display:none; touch-action:none}
+  .board.move .item:hover .rsz, .board.note .snote:hover .rsz, .item.sel .rsz, .snote:focus-within .rsz{display:block}
+  .item.held .rsz{display:none}
+  .item, .snote textarea{-webkit-touch-callout:none}
+  .nsw{width:24px; height:24px}
+  #noteColors[hidden], #swatches[hidden], #thickBtn[hidden], #tools .erasebtn[hidden], #tools .sep[hidden], #inkUndo[hidden]{display:none}
+  #inkUndo:disabled{opacity:.45; cursor:default}
+  .board.erase svg.ink{cursor:cell}
+  .erasebtn{display:inline-flex; align-items:center; justify-content:center; padding-left:10px; padding-right:10px}
+  @media (pointer:coarse){ .item .del{width:34px; height:34px; top:-14px; right:-14px; font-size:18px} .rsz{width:26px; height:26px; right:-10px; bottom:-10px} .nsw{width:34px; height:34px} }
+  @media (max-width:760px){
+    .board{width:900px!important; max-width:none; margin:0}
+    #tools{flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; scrollbar-width:none}
+    #tools > *{flex:none}
+    #swatches, #noteColors{flex-wrap:nowrap}
+    .snote{font-size:14px; min-width:170px; min-height:120px}
+  }
+
+  /* save status stays visible on phones when it matters */
+  @media (max-width:760px){ .corner .muted{display:inline} .corner .muted.ok, .corner .muted.local{display:none} }
+  .corner .muted.bad{color:var(--danger); font-weight:600}
+  /* profile overlay height */
+
+  @media (max-width:760px){ .scene.on{height:90dvh} }
+  /* the card that opens when you pet a dog */
+  .dogcard{background:#fff; border-radius:6px; padding:10px 12px; box-shadow:0 10px 30px #0D241833; display:flex; flex-direction:column; gap:4px; min-width:150px; max-width:240px; font-size:var(--fs-sm); opacity:0; transform:translateY(6px); transition:.18s}
+  .dogcard.show{opacity:1; transform:none}
+  .dogcard[hidden]{display:none}
+  .dogcard span{color:var(--ink-2)}
+  .dogcard .pill{align-self:flex-start; margin-top:6px; background:var(--tint)}
+
+  @media (pointer:coarse){
+    .line{min-height:44px}
+    .scene .tabs .pill{padding:12px 8px}
+    .swatch{width:44px; height:44px}
+  }
+
+  .lockctl{display:inline-flex; align-items:center; gap:10px; margin-left:auto; white-space:nowrap}
+  .splitbox label{border:0; background:var(--tint)}
+  .day .rows > li{flex-wrap:nowrap}
+  .day .rows > li .grow{flex:1 1 auto; min-width:0}
+
+  /* =============================================
+     7. Dates calendar
+     ============================================= */
+  .cal{max-width:100%;}
+  .wkh, .cweek{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); column-gap:8px}
+  .wkh{font:600 var(--fs-sm) var(--body); padding:0 8px 8px}
+  .cweek{row-gap:6px; padding:8px 0 12px; border-top:1px solid #0D241829; align-items:end}
+  .cday{border:0; border-radius:6px; background:none; color:var(--ink); font:600 21px/1 var(--body); text-align:left; padding:8px; cursor:pointer; display:flex; flex-direction:column; gap:2px}
+  .cday small{font:500 12px var(--body); margin-right:3px}   /* month sits on the same line as the date, so every date lines up */
+  .cday{justify-content:space-between; height:62px}
+  .cday .wx{font:500 12px var(--body); display:inline-flex; align-items:center; gap:3px; opacity:.85}
+  .cday .wx.live{font-weight:700; opacity:1}
+  .wxhead{display:contents}   /* its dropdown and note sit in the row with the toggle */
+  .wxpick{flex:0 1 220px; min-width:120px}
+  .wxnote{margin:0; font-size:var(--fs-sm); flex-basis:100%}
+  .cday:hover{background:#ffffff4d}
+  .cday.in{background:#ffffff73}
+  .cday.edge{background:var(--ink); color:var(--paper)}
+  .cday:focus-visible, .rbar:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+  .rbar{border-radius:6px; background:#ffffff47; padding:6px 10px 4px; cursor:pointer; display:flex; flex-direction:column; gap:2px; min-height:30px; transition:background .2s}
+  .rbar:hover{background:#ffffff73}
+  .rbar.cont{border-top-left-radius:0; border-bottom-left-radius:0; min-height:12px; padding:0}
+  .rbar.mine{background:var(--sel)}
+  .rbar.locked{background:var(--sel-soft); box-shadow:inset 0 0 0 2px var(--ink)}
+  .rbar.focus:not(.locked){box-shadow:inset 0 0 0 2px #0D241866}
+  .rbar .rl{font:600 var(--fs-sm) var(--body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .rbar .lead{font-size:11px; padding:1px 7px; margin-left:4px}
+  .rbar .seats{display:flex; flex-wrap:wrap; gap:0 6px; align-items:flex-end}
+  .rbar .seat-slot{--dw:48px}
+  .calbar{display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-top:22px; max-width:1000px; min-height:56px}
+  .calbar .cbl{display:flex; flex-direction:column; gap:2px; margin-right:6px}
+  .calbar .big{font-size:clamp(26px, 2.4vw, 34px); line-height:1}
+  .calbar .sub{font-size:var(--fs-sm)}
+  .calbar .hint{margin:0; font-size:var(--fs-md)}
+  .calbar.floating[hidden]{display:none}
+  .calbar.floating{position:fixed; z-index:42; left:50%; transform:translateX(-50%); bottom:clamp(118px, 13vh, 150px); width:min(560px, calc(100vw - 28px)); margin:0; padding:14px 18px; border-radius:6px; background:var(--paper); box-shadow:0 10px 30px #0D241840; animation:floatIn .25s ease}
+  @keyframes floatIn{from{opacity:0; transform:translate(-50%, 8px)}}
+  .wdog.small .nm{font-size:10px; padding:0 5px}
+  @media (max-width:760px){
+    .wkh, .cweek{column-gap:4px} .wkh{padding:0 4px 6px; font-size:12px}
+    .cday{font-size:16px; padding:6px 5px}
+    .cday small{font-size:10px}
+    .cday{height:56px} .cday .wx{font-size:11px; gap:1px}
+    .rbar{padding:4px 5px 2px} .rbar .rl{font-size:12px}
+    .rbar .lead{display:none}
+    .rbar .seat-slot{--dw:34px} .rbar .seats{gap:0 12px}
+    .calbar.floating{bottom:auto; top:10px}
+  }
+
+  /* dates: header stays put, only the calendar scrolls */
+  #room-dates .scin{display:flex; flex-direction:column; overflow:hidden; padding-bottom:0}
+  #room-dates .stitle{flex:none}
+  #room-dates .rbody{flex:1; min-height:0; display:flex; flex-direction:column}
+  #room-dates .calctl, #room-dates .calhint, #room-dates .wkh{flex:none}
+  #room-dates .cal{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none}
+  #room-dates .cal::-webkit-scrollbar{display:none}
+  .calhint{margin:0 0 14px; font-size:var(--fs-sm); max-width:1000px}
+  .wkh{max-width:100%}
+  .rbar .bctl{display:flex; align-items:center; gap:4px 12px; flex-wrap:wrap; padding:2px 0 4px}
+  .rbar .bctl .lockctl{margin-left:0}
+  .wdog.clipped{opacity:0 !important} .wdog.clipped .pos{pointer-events:none}
+  .cday .wi{width:12px; height:12px; flex:none}
+  @media (max-width:760px){ #room-dates .stitle{margin-bottom:14px} .calhint{display:none} .cday .wi{width:10px; height:10px} #room-dates .cal{padding-bottom:140px} }
+
+  /* days people can't make */
+  .calctl{display:flex; flex-wrap:wrap; align-items:center; justify-content: space-between; gap:10px 24px; margin:0 0 12px}
+  .calmode{display:flex; gap:8px}
+  .calctl #wxSel{font-size:var(--fs-sm); padding:4px 18px 4px 2px}
+  .cday{position:relative}
+  .cday .awc{position:absolute; right:6px; top:6px; font:600 10px var(--body); color:#7A1E12; white-space:nowrap}
+  .cday.awayme{background:repeating-linear-gradient(135deg, #7A1E1222 0 6px, transparent 6px 12px); box-shadow:inset 0 0 0 1.5px #7A1E1266}
+  .cday.awayme .dn{text-decoration:line-through; text-decoration-thickness:2px}
+  .rbar .awn{font:600 11px var(--body); color:#7A1E12; background:#ffffffb3; border-radius:999px; padding:1px 7px; margin-left:4px}
+  .cal.awaymode .rbar{pointer-events:none; opacity:.4}
+  .cal.awaymode .cday{cursor:cell}
+  .cal.awaymode .cday:hover{box-shadow:inset 0 0 0 1.5px #7A1E1299}
+  #dogLayer.awaydim .wdog{opacity:0; visibility:hidden}
+
+  /* =============================================
+     8. Section pages, tabs and the profile
+     ============================================= */
+  html.in-scene, html.in-scene body{overflow:hidden}
+  .scene{position:fixed; inset:0; z-index:30; color:var(--ink); --ink-2:#1F3A2E; opacity:0; pointer-events:none; transition:opacity .35s ease;
+    background:linear-gradient(#93B5A3, #87AA98)}
+  .scene, .scene.on{width:auto; max-width:none; height:auto; max-height:none; margin:0; border-radius:0; overflow:hidden; display:block; animation:none}
+  .scene[hidden]{display:block!important; visibility:hidden}
+  .scene.on{opacity:1; pointer-events:auto; visibility:visible}
+  /* the profile overlay opens at once, no fade */
+  .scene:not(.panel), .scene:not(.panel) .stitle, .scene:not(.panel) .rbody{transition:none}
+  .scene:not(.panel) .stitle, .scene:not(.panel) .rbody{opacity:1; transform:none}
+  .scene .scin{height:100%; overflow:auto; padding:clamp(28px,7vh,90px) clamp(20px,5vw,72px) 190px; scrollbar-width:thin}
+  .stitle{line-height:.95; margin:0 0 clamp(22px,4.5vh,56px); outline:none; opacity:0; transform:translateY(28px); transition:opacity .55s ease .18s, transform .7s cubic-bezier(.2,.8,.2,1) .18s}
+  .scene.on .stitle{opacity:1; transform:none}
+  .scene .rbody{padding:0; overflow:visible; height:auto; opacity:0; transform:translateY(28px); transition:opacity .55s ease .3s, transform .7s cubic-bezier(.2,.8,.2,1) .3s}
+  .scene.on .rbody{opacity:1; transform:none}
+  .sx{position:fixed; top:16px; right:18px; z-index:40}
+  /* tabs: uppercase with an underline */
+  .scene .tabs{gap:clamp(4px, 1vw, 16px); border-bottom:0; margin:0 0 clamp(24px,5vh,56px)}
+  .scene .tabs .pill{font:600 clamp(13px,1vw,15px) var(--body); letter-spacing:.04em; text-transform:uppercase; color:var(--ink); padding:6px 10px 8px; border-bottom:2px solid transparent}
+  .scene .tabs .pill.on{border-bottom-color:var(--ink); font-weight:600}
+  /* options laid out as columns your dog can walk to */
+  .opts{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(260px, 30%); gap:clamp(28px,4vw,64px); overflow-x:auto; overflow-y:hidden; scroll-snap-type:x proximity; padding:14px 14px 10px; margin:0 -14px; scrollbar-width:none}
+  .opts::-webkit-scrollbar{display:none}
+  .opt{scroll-snap-align:start; display:flex; flex-direction:column; gap:10px; cursor:pointer; border-radius:6px; padding:12px; margin:-12px; transition:background .2s}
+  .opt:hover{background:#ffffff1f}
+  .opt.editing{cursor:default}
+  .opt.locked{background:#DDF5D0aa}
+  .opt .meta{font-size:var(--fs-md); color:var(--ink)}
+  .optname{font:600 clamp(26px, 2.3vw, 36px)/1.1 var(--body); margin:0; letter-spacing:-.01em}
+  .dots{list-style:none; margin:4px 0 0; padding:0; font-size:var(--fs-md); line-height:1.6}
+  .dots li{position:relative; padding-left:22px}
+  .dots li::before{content:""; position:absolute; left:6px; top:.75em; width:4px; height:4px; border-radius:50%; background:var(--ink)}
+  .opt .seats{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:flex-end; margin-top:auto; padding-top:10px}
+  .opt .namerow{justify-content:flex-start; gap:10px; align-items:center}
+  .opt .seats .seat-slot{--dw:58px}
+  .opt.mine .btnrow .pill[data-act=pick]{background:var(--sel)}
+  .lead{font:600 var(--fs-cap) var(--body); background:var(--ink); color:var(--sel); border-radius:999px; padding:2px 8px; margin-left:6px; position:static}
+  .seat-slot{display:inline-block; width:var(--dw, 64px); height:calc(var(--dw, 64px) * 1.02 + 22px); flex:none}
+  .strip{position:fixed; left:0; right:0; bottom:0; padding-top:34px!important; padding-bottom:10px!important; background:linear-gradient(#87AA9800, #87AA98 42%); display:flex; justify-content:center; align-items:flex-end; gap:6px 18px; flex-wrap:wrap; padding:0 16px; pointer-events:none; z-index:31}
+  .strip .seat-slot{--dw:clamp(56px, 5.6vw, 84px)}
+  /* the map flies away */
+  #land .corner{transition:opacity .3s}
+  html.in-scene #land .corner{opacity:0; pointer-events:none}
+  /* world seats */
+  .seat-slot.wseat{position:absolute; transform:translate(-50%,-50%)}
+  @media (max-width:760px){.seat-slot.wseat{position:static; transform:none; translate:var(--dx,0) var(--dy,0)} }
+  /* the walking dogs */
+  #dogLayer{position:fixed; inset:0; pointer-events:none; z-index:35; transition:opacity .2s ease}
+  #dogLayer.travel .wdog, #dogLayer.travel .wdog *{transition:none!important}   /* dogs travelling between pages are moved frame by frame */
+  html:not(.sky) .skydogs{visibility:hidden}   /* once you're in, the roaming dogs are the ones on the green */
+  .wdog{position:absolute; left:0; top:0; width:0; height:0; border:0; background:none; padding:0; pointer-events:none; cursor:pointer; color:var(--ink); font:inherit;
+    transition-property:transform, opacity; transition-timing-function:cubic-bezier(.45,.05,.4,1), ease}
+  .wdog.gone{opacity:0} .wdog.gone .pos{pointer-events:none}
+  .wdog .pos{pointer-events:auto; width:max-content; display:flex; flex-direction:column; align-items:center; transform:translate(-50%, -100%)}
+  .wdog .flip{display:block; transition:transform .25s}
+  .wdog.left .flip{transform:scaleX(-1)}
+  .wdog .walk{display:block}
+  .wdog .walk svg{width:var(--w, 64px); height:auto; display:block; overflow:visible; transition:width .6s ease; transform-origin:50% 96%}
+  .wdog.walking .walk{animation:walk .32s ease-in-out infinite alternate}
+  @keyframes walk{from{transform:translateY(0) rotate(-1.5deg)} to{transform:translateY(-6%) rotate(1.5deg)}}
+  .wdog .nm{font:600 12px var(--body); margin-top:2px; background:#ffffff8c; border-radius:999px; padding:1px 9px; white-space:nowrap}
+  .wdog.me .nm{background:var(--ink); color:var(--paper)}
+  html.on-crew .wdog.me .nm{cursor:text}   /* on your profile, your name tag opens the rename field */
+  /* on the land, a dog's note sits under its name */
+  .wdog .nt{display:none; margin-top:3px; max-width:15ch; font:500 11.5px/1.25 var(--body); text-align:center; color:var(--ink); background:#ffffffb8; border-radius:6px; padding:2px 7px; white-space:normal; overflow-wrap:anywhere}
+  #dogLayer.home .wdog .nt:not([hidden]){display:block}
+  #dogLayer.home .wdog.small .nt{font-size:10px; max-width:12ch}
+  .wdog:hover .walk svg{transform:none}
+  .wdog:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:6px}
+  .dogcard{position:fixed; z-index:45}
+  .dogcard:has(.gooddawg){background:none; box-shadow:none; padding:0; min-width:0}
+  .dogcard .pill.gooddawg{margin:0; background:var(--ink); color:var(--paper); font:600 var(--fs-sm) var(--body); padding:9px 16px; white-space:nowrap; box-shadow:0 8px 20px #0D241833}
+  /* the dawgs */
+  /* the picks sit at the foot of the page, lined up with the flowers but clear of their fade */
+  #room-crew .scin{display:flex; flex-direction:column; padding-bottom:calc(var(--navh) + 110px)}
+  html.on-crew .flowers::before{display:none}   /* nothing scrolls under the flowers here, so no fade is needed */
+  #room-crew .strip{display:none}
+  #room-crew .stitle{flex:none}
+  #room-crew .rbody{flex:1 0 auto; display:flex; flex-direction:column}
+  .profile{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); gap:40px}
+  .pfbig{display:inline-block}
+  .pfbig .seat-slot{--dw:clamp(150px, 15vw, 230px)}
+  .pfspot{position:absolute; transform:translate(-50%, 0)}
+  .pfspot .seat-slot{--dw:clamp(90px, 9.5vw, 160px)}
+  .pfspot.small .seat-slot{--dw:clamp(64px, 6.5vw, 110px)}
+  .pfbig .nm{font:600 13px var(--body); background:#ffffff8c; border-radius:999px; padding:2px 10px; margin-top:-8px; position:relative}
+  .pfbig .nm.me{background:var(--ink); color:var(--paper)}
+  .pfbtns{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:20px 0 6px}
+  .pfbtns .seg{display:contents}
+  .pfbtns > p{flex-basis:100%; margin:4px 0 0}
+  .pfnote{font-size:17px; margin:14px 0 0; max-width:40ch}
+  .pfform{margin-top:28px; align-items:flex-end}
+  .pfform .fld{flex:1 1 260px}
+  #pinForm.pfform{margin-top:18px}
+  .pfdel{margin:36px 0 0}
+  .pfpack{position:relative; min-height:420px}
+  .pfbig:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:6px}
+  .pfpicks{display:none}
+  .flp{display:none; position:absolute; left:50%; bottom:calc(clamp(40px, 4.4vw, 76px) * 1.6 * .7 + 2.8em); translate:-50% 0; flex-direction:column; align-items:center; gap:2px; font:400 clamp(13px, 1.1vw, 17px)/1.3 var(--body); color:var(--ink); white-space:nowrap; pointer-events:none}
+  .flw.on .flp{bottom:calc(clamp(40px, 4.4vw, 76px) * 1.6 * .7 * 1.75 + 2.4em)}
+  html.on-crew .flp{display:flex}
+  .pfp{width:clamp(64px, 10vw, 150px); display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; font-size:var(--fs-md, 16px); line-height:1.3}
+  .pfp span:not(.sr){white-space:nowrap}
+  @media (max-width:760px){
+    .profile{grid-template-columns:1fr; gap:16px}
+    .pfpack{min-height:0; display:flex; flex-wrap:wrap; gap:14px 18px}
+    .pfspot{position:static; transform:none}
+    .pfspot .seat-slot, .pfspot.small .seat-slot{--dw:72px}
+    .pfbig .seat-slot{--dw:150px}
+    .pfpicks{margin:0; display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; padding:18px 0 0}
+    html.on-crew .flp{display:none}
+    .pfp{width:auto; align-items:flex-start; text-align:left; font-size:14px}
+    .pfp .sr{position:static; width:auto; height:auto; clip:auto; font-weight:600}
+    .pfp:not(:has(span:not(.sr))){display:none}
+    .pfp span:not(.sr){white-space:normal}
+  }
+  @media (max-width:760px){
+    .opts{grid-auto-columns:84%; scroll-snap-type:x mandatory}
+    .scene .scin{padding:64px 18px 160px}
+    .stitle{font-size:clamp(36px, 10vw, 52px)}
+    .scene .tabs{gap:4px; flex-wrap:nowrap} .scene .tabs .pill{font-size:13px; padding:6px 8px 8px; letter-spacing:.04em}
+    .strip .seat-slot{--dw:52px}
+  }
+  /* hover: the dog lifts a paw (a bark still wins) */
+  svg .dhover{display:none}
+  @media (hover:hover){
+    .wdog:hover:not(.walking):not(.barking) svg:has(.dhover) .dimg, .dogpick:hover svg:has(.dhover) .dimg, .skydog:hover svg:has(.dhover) .dimg{display:none}
+    .wdog:hover:not(.walking):not(.barking) svg .dhover, .dogpick:hover svg .dhover, .skydog:hover svg .dhover{display:inline}
+  }
+  /* the jump when you tap a dog uses the paws-up drawing too (a bark drawing, if there is one, wins) */
+  .hopping svg:has(.dhover):not(:has(.dbark)) .dimg{display:none}
+  .hopping svg:not(:has(.dbark)) .dhover{display:inline}
+  .barking svg:has(.dbark) .dhover{display:none!important}
+  svg .dbark{display:none} .barking svg .dbark{display:inline} .barking svg .dbark ~ .dimg, .barking svg:has(.dbark) .dimg{display:none}
+
+  /* =============================================
+     9. Page track, home and flower nav
+     ============================================= */
+  :root{--navh:clamp(118px, 17vh, 172px)}
+  html, body{height:100%; overflow:hidden; scroll-snap-type:none}
+  /* the land's gradient rides with the land, so as the landing slides up the two read as one long gradient */
+  .track{background:linear-gradient(var(--teal) 0%, var(--sage) 50%, var(--sage) 62%, var(--moss) 100%)}
+  .track{position:fixed; inset:0; z-index:1; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain}
+  .track::-webkit-scrollbar{display:none}
+  html.locked .track{overflow-x:hidden}
+  .panel{flex:0 0 100vw; width:100vw; height:100%; scroll-snap-align:start; scroll-snap-stop:always; position:relative; min-height:0}
+  .scene.panel{position:relative; inset:auto; z-index:auto; opacity:1; pointer-events:auto; visibility:visible; background:transparent; transition:none}
+  .scene.panel, .scene.panel.on{width:100vw; height:100%; max-width:none; max-height:none}
+  html.in-scene:not(.on-crew) .flowers{display:none}
+  .scene.panel .stitle, .scene.panel .rbody{opacity:1; transform:none; transition:none}
+  .scene.panel .sx{display:none}
+    .scene.panel .scin{padding:clamp(14px, 3vh, 36px) clamp(16px, 2vw, 32px) calc(var(--navh) + 24px)}
+    .stitle{font-size:clamp(40px, 5.2vw, 96px)}
+  .shead{display:flex; align-items:flex-end; justify-content:space-between; gap:10px 40px; flex-wrap:wrap; margin-bottom:clamp(8px, 2vh, 20px)}
+  .shead .stitle{margin:0}
+  .shead .tabs{margin:0 0 .55em}
+  .panel .strip.yard{position:static; background:none; padding:6px 0 !important; flex-wrap:wrap; justify-content:space-around; align-items:flex-end; gap:0 18px; min-height:calc(var(--yd) * 1.02 + 34px); pointer-events:none; margin:0 0 clamp(10px, 2.4vh, 28px); --yd:clamp(56px, 6.4vw, 112px)}
+  #room-where .strip.yard{--yd:clamp(64px, min(10vw, 17vh), 190px)}
+  .panel .strip.yard:empty{min-height:0; padding:0 !important}
+  .panel .strip.yard .seat-slot{--dw:var(--yd)}
+  .panel .strip.yard .seat-slot:nth-child(3n+1){translate:0 -22%} .panel .strip.yard .seat-slot:nth-child(3n+2){translate:0 8%}
+  /* home */
+  .home{display:flex; flex-direction:column; padding:clamp(14px, 3vh, 36px) clamp(16px, 2vw, 32px) var(--navh)}
+  .hometop{position:relative; z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px}
+  .hometitle{font-size:clamp(56px, 6.5vw, 140px); line-height:.95; margin:0}
+  .cdown{font-size:var(--fs-md); margin-left:auto} .cdown:empty{display:none} .cdown:empty + .corner{margin-left:auto}
+  .home .loginwrap{align-items:flex-start; margin-top:clamp(14px, 3vh, 30px); width:min(640px, 100%)}
+  .home .loginmsg{text-align:left}
+  .home.in .loginwrap{display:none}
+
+  .seat-slot.wseat{--dw:clamp(84px, min(11vw, 19vh), 230px)}
+  .home .corner.r{position:static}
+  /* flower nav */
+  .flowers{position:fixed; left:0; right:0; bottom:0; height:var(--navh); z-index:36; pointer-events:none}
+  .flowers::before{content:""; position:absolute; inset:-36px 0 0; background:linear-gradient(#71978800, #719788f2 52%)}
+  .flowers .grass{position:absolute; left:0; right:0; bottom:4px; width:100%; height:clamp(28px, 4.6vh, 52px)}
+  .flrow{position:absolute; inset:0 clamp(8px, 2vw, 40px) 10px; display:flex; justify-content:space-between; align-items:flex-end}
+  .flw{pointer-events:auto; position:relative; background:none; border:0; padding:0; cursor:pointer; width:clamp(64px, 10vw, 150px); height:100%; display:flex; justify-content:center; align-items:flex-end}
+  .flw .fl{width:clamp(40px, 4.4vw, 76px); height:auto; transform-origin:50% 100%; transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+  .flw .fll{position:absolute; left:50%; bottom:calc(clamp(40px, 4.4vw, 76px) * 1.6 * .7); translate:-50% 50%; font:600 clamp(12px, 1.25vw, 20px)/1 var(--body); letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; color:var(--ink); transition:font-size .35s, bottom .45s cubic-bezier(.3,1.5,.5,1)}
+  .flw:hover .fl{transform:rotate(-4deg) scale(1.08)}
+  /* buds open into flowers */
+  .flw .petals, .flw .bud{transform-box:view-box; transform-origin:50px 40px; transition:transform .6s cubic-bezier(.3,1.6,.5,1), opacity .3s}
+  .flw.budding:not(.bloom) .petals{transform:scale(.15) rotate(-60deg); opacity:0}
+  .flw.bloom .bud{transform:scale(.3); opacity:0}
+  .flw.bloom .petals{transform:scale(1.3)}
+  .flw .fl{overflow:visible}
+  @media (prefers-reduced-motion:reduce){ .flw .petals, .flw .bud{transition:none} }
+  .flw.on .fl{transform:scale(1.75)}
+  .flw.on .fll{font-size:clamp(15px, 1.9vw, 32px); bottom:calc(clamp(40px, 4.4vw, 76px) * 1.6 * .7 * 1.75)}
+  .flw:focus-visible{outline:none} .flw:focus-visible .fll{outline:2px solid var(--ink); outline-offset:4px; border-radius:4px}
+  html.locked .flw{opacity:.75}
+  /* location: outlined cards */
+  #room-where .opts{grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:repeat(auto-fill, minmax(min(100%, 360px), 1fr)); overflow:visible; gap:clamp(14px, 1.4vw, 22px); padding:0; margin:0; scroll-snap-type:none}
+  #room-where .opt{border:1.5px solid var(--ink); border-radius:6px; padding:clamp(18px, 1.5vw, 28px); margin:0; min-height:clamp(180px, 25vh, 240px); gap:4px}
+  #room-where .opt:hover{background:#ffffff1c}
+  #room-where .opt{position:relative} #room-where .opt .lead{position:absolute; top:clamp(16px, 1.4vw, 26px); right:clamp(16px, 1.4vw, 26px); margin:0}
+  #room-where .opt:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+  #room-where .opt .seats .seat-slot{--dw:clamp(56px, 5.4vw, 104px)}
+  #room-where .opt.mine{background:#A8EB8A40}
+  #room-where .opt.locked{background:var(--sel-soft)}
+  #room-where .optname{font-family:var(--body); font-weight:600; font-size:clamp(30px, 2.6vw, 46px); line-height:1; letter-spacing:-.015em}
+  #room-where .opt .meta{font-size:clamp(15px, 1.1vw, 18px)}
+  #room-where .dots{font-size:clamp(15px, 1.1vw, 18px)}
+  #room-where .dots li::before{width:3px; height:3px}
+  /* dates keep their own scrolling calendar */
+  #room-dates.panel .scin{padding-bottom:0}
+  #room-dates .strip.yard{flex:none}
+  #room-dates .cal{padding-bottom:calc(var(--navh) + 30px); -webkit-mask-image:linear-gradient(#000 calc(100% - var(--navh) - 30px), transparent calc(100% - var(--navh) + 30px))}
+  @media (max-width:760px){
+    :root{--navh:124px}   /* tall enough for the raised labels */
+    .home{padding:14px 16px var(--navh)}
+    .hometitle{font-size:clamp(34px, 11vw, 72px)}
+    .hometop{column-gap:12px} .hometop .corner{order:1; margin-left:auto} .hometop .cdown{order:2; flex-basis:100%; margin-left:0}
+    .home .pack{flex:1; flex-wrap:wrap; justify-content:center; align-content:center; gap:4px 18px; pointer-events:none}
+    .seat-slot.wseat{--dw:min(96px, 24vw, 12dvh)}
+    .scene.panel .scin{padding:14px 16px calc(var(--navh) + 20px)}
+    .shead .tabs{margin:4px 0 0}
+    .panel .strip.yard{--yd:52px; gap:0 8px} #room-where .strip.yard{--yd:64px}
+    .flrow{inset:0 4px 8px}
+    /* labels float above the flowers; every other one sits a step higher so neighbours never touch */
+    .flw{width:16%} .flw .fl{width:30px}
+    .flw .fll{font-size:13px; letter-spacing:.02em; bottom:51px; translate:-50% 0}
+    .flw:nth-child(even) .fll{bottom:71px}
+    .flw:first-child .fll{left:0; translate:0 0} .flw:last-child .fll{left:auto; right:0; translate:0 0}   /* the end labels stay on screen */
+    .flw.on .fl{transform:scale(1.35)} .flw.on .fll, .flw.on:nth-child(even) .fll{font-size:14px; bottom:90px}   /* the open page's label rises above the rest */
+  }
+
+  /* =============================================
+     10. Sign-in screen and roaming dogs
+     ============================================= */
+  /* just the title and sign-in, sitting above the land */
+  .landing.sky{position:fixed; inset:0; z-index:40; background:linear-gradient(#93B5A3 0%, #84AB9E 45%, var(--teal) 100%); transition:transform 1.05s cubic-bezier(.65,0,.25,1)}
+  html:not(.sky) .landing.sky{transform:translateY(-100%); pointer-events:none}
+  .track, .flowers{transition:transform 1.05s cubic-bezier(.65,0,.25,1)}
+  html.sky .track, html.sky .flowers{transform:translateY(100vh)}
+  html.sky #dogLayer{z-index:41}
+  .home .pack{position:absolute; inset:0; pointer-events:none; display:block}
+  .home .seat-slot.wseat{position:absolute; transform:translate(-50%,-50%); translate:none}
+  @media (max-width:760px){ .home .pack{position:absolute; inset:0; display:block} }
+
+  /* dogs only wait around on the area vote; no yard elsewhere */
+  .panel .strip.yard, .scene:not(.panel) .strip{display:none}
+  #room-where[data-tab="area"] .strip.yard{display:flex}
+  /* accommodation as a list */
+  .stayrow .namerow{align-items:flex-start}
+  .stayrow .grow{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .stayrow b{font-size:var(--fs-md)} .stayrow b a{color:inherit}
+  .stayrow .btnrow{align-items:center; gap:10px}
+  .stayrow.mine .pill[data-act=pick]{background:var(--sel)}
+  .stayrow .vdogs{display:inline-flex; gap:2px; font-size:22px}
+  .stayrow .lead{margin-left:6px; vertical-align:2px}
+  /* scrapbook fills the width */
+  #room-scrapbook .board{width:100%; max-width:none}
+  /* top corner: only "not you?", plus a note when saving fails */
+  .corner.r #sync:not(.bad){display:none!important}
+
+  /* the pack wandering behind the sign-in */
+  .skydogs{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0}
+  .landing.sky > :not(.skydogs){position:relative; z-index:1}
+  .landing.sky .title, .landing.sky .loginwrap{pointer-events:none}   /* empty space around the title and form lets taps reach the dogs */
+  .landing.sky .loginwrap > *{pointer-events:auto}
+  .skydog{position:absolute; transform:translate(-50%, -100%); pointer-events:auto; cursor:pointer; background:none; border:0; padding:0; font:inherit; color:inherit; transition-property:left, top; transition-timing-function:linear; display:flex; flex-direction:column; align-items:center}
+  .skydog .sdw svg{width:clamp(64px, 8vw, 112px); height:auto; display:block; overflow:visible; transition:transform .3s}
+  .skydog.flip .sdw svg{transform:scaleX(-1)}
+  .skydog.moving .sdw{animation:skytrot .42s ease-in-out infinite alternate}
+  @keyframes skytrot{from{transform:translateY(0)} to{transform:translateY(-3px)}}
+  .skydog span{font:600 11px var(--body); color:var(--ink); background:#ffffff8c; border-radius:999px; padding:1px 8px; margin-top:-4px}
+  .skydog.on span{background:var(--ink); color:var(--paper)}
+  .skydog:focus-visible{outline:2px solid var(--ink); outline-offset:4px; border-radius:6px}
+  .dogpick[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){ .skydog{transition:none} .skydog.moving .sdw{animation:none} }
