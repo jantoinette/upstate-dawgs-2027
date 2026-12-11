@@ -2,7 +2,7 @@
 
 A trip planner for the group. You sign in on the title screen, where everyone's dog roams: pet your dog (or type your name) and enter your 4-digit pin, then WOOF. The title slides away and the dogs walk down to the green, the home page. Flowers along the bottom open each section, and the dogs walk with you from page to page.
 
-- **Location:** vote on the area, compare places to stay, and the map
+- **Location:** vote on the where to go, compare places to stay, and the map
 - **Dates:** a calendar of the trip window with weather. Tap the ranges that work, add your own, or mark days you can't make
 - **Plan:** day cards with times, and a list of ideas (type, rough time, rough budget) you drag onto a day
 - **Pack:** claim group gear, plus a personal packing list kept on your device
